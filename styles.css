@@ -1,0 +1,60 @@
+/* Compare modal: large, movable, resizable */
+.modal.rnd-modal { width: 96vw; max-width: none; height: 92vh; max-height: none; display: flex; flex-direction: column; resize: both; overflow: hidden; min-width: 600px; min-height: 360px; }
+.rnd-modal .rnd-drag { cursor: move; user-select: none; }
+.rnd-modal.rnd-max { border-radius: 0; resize: none; }
+.rnd-modal .modal-content, .rnd-root { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.rnd-pane.view-content { display: flex; flex-direction: column; padding: 8px 12px; overflow: hidden; }
+
+/* Toolbar and column headers */
+.rnd-bar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding-bottom: 8px; font-size: var(--font-ui-small); color: var(--text-muted); }
+.rnd-toggle { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; }
+.rnd-nav { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.rnd-head { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; font-weight: 600; font-size: var(--font-ui-small); color: var(--text-muted); border-bottom: 1px solid var(--background-modifier-border); padding: 4px 12px; }
+.rnd-verbox { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.rnd-ver { flex: 0 1 auto; min-width: 0; max-width: 100%; font-size: var(--font-ui-small); height: 26px; }
+.rnd-ver-hint { font-weight: 400; color: var(--text-faint); white-space: nowrap; }
+
+/* Rows: two rendered columns per block */
+.rnd-body { flex: 1; min-height: 0; overflow-y: auto; position: relative; }
+.rnd-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; position: relative; border-left: 3px solid transparent; }
+.rnd-cell { position: relative; min-width: 0; padding: 0 12px 0 22px; }
+.rnd-cell .rnd-md { height: auto; overflow-y: visible; overflow-x: auto; padding: 4px 0; font-size: var(--font-text-size); font-family: var(--font-text); line-height: var(--line-height-normal); user-select: text; scrollbar-width: thin; }
+.rnd-cell .rnd-md > *:first-child { margin-top: 2px; }
+.rnd-cell .rnd-md > *:last-child { margin-bottom: 2px; }
+.rnd-changed, .rnd-added, .rnd-deleted { border-left-color: var(--interactive-accent); }
+.rnd-changed > .rnd-cell, .rnd-added > .rnd-right, .rnd-deleted > .rnd-left { background: var(--background-secondary); }
+.rnd-format > .rnd-cell { background: var(--background-secondary-alt); }
+.rnd-empty { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--background-modifier-border) 6px 7px); opacity: .6; }
+.rnd-no { position: absolute; right: 4px; bottom: 2px; font-size: 11px; color: var(--text-faint); }
+.rnd-fold { text-align: center; font-size: var(--font-ui-smaller); color: var(--text-faint); padding: 3px; cursor: pointer; border-top: 1px dashed var(--background-modifier-border); border-bottom: 1px dashed var(--background-modifier-border); }
+.rnd-fold:hover { color: var(--text-accent); background: var(--background-modifier-hover); }
+.rnd-flash { outline: 2px solid var(--interactive-accent); outline-offset: -2px; transition: outline .3s; }
+
+/* Word-level marks: the left column only marks removals, the right column only additions */
+span.rnd-del { background: rgba(var(--color-red-rgb), .22); text-decoration: line-through; text-decoration-color: var(--color-red); border-radius: 2px; }
+span.rnd-ins { background: rgba(var(--color-green-rgb), .25); border-radius: 2px; }
+
+/* Wide content: tables at content width, diagrams at natural size, scrolling inside the column ("Fit wide content" turns this off) */
+.rnd-body:not(.rnd-fit) .rnd-md table { width: max-content; min-width: 100%; max-width: none; }
+.rnd-body:not(.rnd-fit) .rnd-md :is(td, th) { max-width: 30em; min-width: 3em; }
+.rnd-body:not(.rnd-fit) .rnd-md .mermaid svg { max-width: none !important; }
+.rnd-body:not(.rnd-fit) .rnd-md .mermaid { overflow: visible; }
+
+/* Revert controls */
+.rnd-tools { position: absolute; top: 2px; right: 4px; display: none; gap: 2px; z-index: 2; }
+.rnd-row:hover .rnd-tools { display: flex; }
+.rnd-tools button { padding: 0 6px; height: 22px; font-size: 12px; opacity: .85; }
+.rnd-rowtools { position: absolute; left: 1px; display: none; flex-direction: column; gap: 1px; z-index: 3; }
+.rnd-rowtools.is-on { display: flex; }
+.rnd-rowtools button { width: 19px; height: 17px; padding: 0; font-size: 10px; line-height: 1; opacity: .8; }
+.rnd-rowtools button:hover { opacity: 1; }
+.rnd-pick { position: absolute; left: -1px; top: 6px; margin: 0; z-index: 3; }
+
+/* Small dialogs */
+.rnd-refs { display: flex; flex-direction: column; gap: 6px; }
+.rnd-refs button { margin-top: 8px; align-self: flex-end; }
+.rnd-modal-bar { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+/* Press feedback on the plugin's buttons */
+.rnd-root button { transition: transform .08s ease, background-color .15s ease, color .15s ease, opacity .15s ease; }
+.rnd-root button:active:not(:disabled) { transform: scale(.94); filter: brightness(.9); }
