@@ -2,6 +2,8 @@
 
 Compare two versions of a note side by side, rendered the way Reading view shows them, so you can see what really changed in tables, lists and formatted text.
 
+![Demo](assets/demo.gif)
+
 - **Rendered, block-aligned view**: both versions are rendered as Markdown, and matching blocks (paragraphs, headings, lists, tables, code blocks, quotes) sit next to each other.
 - **Word-level highlights**: removed words are struck through in red on the left, added words are green on the right. When a change is too fragmented to read word by word, the whole cell or line is marked instead.
 - **Tables line up row by row**: added or removed rows get an empty placeholder row on the other side, so the two tables stay aligned.
@@ -9,6 +11,10 @@ Compare two versions of a note side by side, rendered the way Reading view shows
 - **Per-block revert**: when the right side is the current file, revert a single block, a single table row, the checked blocks, or the whole note back to the left version.
 - **Collapse unchanged blocks**, jump between changes with **N** / **P**, and open the comparison in a separate window for a second screen.
 - Uses your theme and the note's `cssclasses`, so tables, callouts and diagrams look the same as in Reading view.
+
+![Side-by-side comparison](assets/screenshot.png)
+
+![Table rows aligned](assets/table-rows.png)
 
 ## Requirements
 

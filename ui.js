@@ -131,7 +131,7 @@ class CompareView {
     this.body.empty(); this.comp.unload(); this.comp = new Component(); this.comp.load();
     const rows = this.result.rows, keep = new Array(rows.length).fill(!this.collapse);
     if (this.collapse) rows.forEach((r, i) => { if (this.isChange(r)) for (let k = Math.max(0, i - CTX); k <= Math.min(rows.length - 1, i + CTX); k++) keep[k] = true; });
-    let i = 0, n = 0; this.marks = [];
+    let i = 0, n = 0; this.marks = []; this.jumpLast = null;
     while (i < rows.length) {
       if (keep[i] || this.expanded.has(i)) { this.row(rows[i], this.isChange(rows[i]) ? ++n : 0, i); i++; continue; }
       let j = i; while (j < rows.length && !keep[j] && !this.expanded.has(j)) j++;
@@ -206,11 +206,20 @@ class CompareView {
     try { await this.writeAfter(this.opt.before); new Notice("Reverted the whole note."); } catch (e) { new Notice("Revert failed: " + e.message); }
   }
   jump(d) {
-    if (!this.marks.length) return;
-    const top = this.body.scrollTop + 4;
-    let k = this.marks.findIndex(m => m.offsetTop > top);
-    if (d > 0) k = k < 0 ? this.marks.length - 1 : k; else { k = (k < 0 ? this.marks.length : k) - 1; if (k >= 0 && this.marks[k].offsetTop >= top - 8) k--; k = Math.max(0, k); }
-    const m = this.marks[k]; this.body.scrollTo({ top: m.offsetTop - 8, behavior: "smooth" });
+    const n = this.marks.length;
+    if (!n) return;
+    const b = this.body, bt = b.getBoundingClientRect().top;
+    const pos = (m) => m.getBoundingClientRect().top - bt + b.scrollTop - 8;
+    let k;
+    // Keep stepping from the last target while it is still where we left it (smooth scrolling may still be running)
+    const last = this.jumpLast;
+    if (last && last.k < n && (Date.now() - last.t < 1000 || Math.abs(b.scrollTop - Math.min(last.y, b.scrollHeight - b.clientHeight)) < 24)) k = last.k + d;
+    else if (d > 0) { k = this.marks.findIndex(m => pos(m) > b.scrollTop + 2); if (k < 0) k = n - 1; }
+    else { k = -1; this.marks.forEach((m, i) => { if (pos(m) < b.scrollTop - 2) k = i; }); }
+    k = Math.max(0, Math.min(n - 1, k));
+    const m = this.marks[k], y = Math.max(0, pos(m));
+    this.jumpLast = { k, y, t: Date.now() };
+    b.scrollTo({ top: y, behavior: "smooth" });
     m.addClass("rnd-flash"); setTimeout(() => m.removeClass("rnd-flash"), 900);
   }
   destroy() { this.comp.unload(); this.root.empty(); }
@@ -229,15 +238,14 @@ class CompareModal extends Modal {
     this.titleEl.addEventListener("mousedown", (e) => {
       if (e.button !== 0) return;
       const r = m.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, doc = m.ownerDocument;
-      m.setCssStyles({ position: "fixed", margin: "0", left: r.left + "px", top: r.top + "px" });
-      const move = (ev) => m.setCssStyles({ left: Math.max(-r.width + 80, ev.clientX - dx) + "px", top: Math.max(0, ev.clientY - dy) + "px" });
+      m.addClass("rnd-moved"); m.setCssProps({ "--rnd-x": r.left + "px", "--rnd-y": r.top + "px" });
+      const move = (ev) => m.setCssProps({ "--rnd-x": Math.max(-r.width + 80, ev.clientX - dx) + "px", "--rnd-y": Math.max(0, ev.clientY - dy) + "px" });
       const up = () => { doc.removeEventListener("mousemove", move); doc.removeEventListener("mouseup", up); };
       doc.addEventListener("mousemove", move); doc.addEventListener("mouseup", up); e.preventDefault();
     });
     // Double-click the title bar: fill the window / restore
     this.titleEl.addEventListener("dblclick", () => {
-      if (m.hasClass("rnd-max")) { m.removeClass("rnd-max"); m.setCssStyles(this.saved || {}); }
-      else { this.saved = { position: m.style.position, left: m.style.left, top: m.style.top, width: m.style.width, height: m.style.height }; m.addClass("rnd-max"); m.setCssStyles({ position: "fixed", left: "0", top: "0", width: "100vw", height: "100vh", margin: "0" }); }
+      m.toggleClass("rnd-max", !m.hasClass("rnd-max"));
     });
   }
   onClose() { this.view?.destroy(); }

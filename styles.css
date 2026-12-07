@@ -1,7 +1,8 @@
 /* Compare modal: large, movable, resizable */
 .modal.rnd-modal { width: 96vw; max-width: none; height: 92vh; max-height: none; display: flex; flex-direction: column; resize: both; overflow: hidden; min-width: 600px; min-height: 360px; }
 .rnd-modal .rnd-drag { cursor: move; user-select: none; }
-.rnd-modal.rnd-max { border-radius: 0; resize: none; }
+.modal.rnd-modal.rnd-moved { position: fixed; margin: 0; left: var(--rnd-x); top: var(--rnd-y); }
+.modal.rnd-modal.rnd-max { position: fixed; margin: 0; left: 0; top: 0; width: 100vw !important; height: 100vh !important; border-radius: 0; resize: none; }
 .rnd-modal .modal-content, .rnd-root { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .rnd-pane.view-content { display: flex; flex-direction: column; padding: 8px 12px; overflow: hidden; }
 

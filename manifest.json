@@ -1,7 +1,7 @@
 {
   "id": "rendered-note-diff",
   "name": "Rendered Note Diff",
-  "version": "0.14.3",
+  "version": "0.14.4",
   "minAppVersion": "1.15.0",
   "description": "Compare two versions of a note side by side as rendered Markdown, with aligned blocks, word-level highlights, hidden formatting-only changes and per-block revert.",
   "author": "Marshall",
