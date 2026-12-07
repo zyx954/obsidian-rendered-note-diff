@@ -6,9 +6,18 @@ const VIEW_TYPE = "rendered-note-diff-view";
 const DEFAULTS = { headerButton: true };
 
 const errText = (e) => String((e && (e.stderr || e.message)) || e).trim().split("\n")[0];
+// git show fails like this when the note is not part of the requested commit (for example, never committed).
+const notInCommit = (e) => /exists on disk, but not in|does not exist in/.test(String((e && (e.stderr || e.message)) || e));
+const noVersionText = (f) => `"${f.basename}" has no commits in a git repository, so there is no version to compare with.`;
+// Git errors are expected user-facing outcomes (unknown ref, note missing from a commit); only unexpected errors go to the console.
+function reportCompareError(e, file) {
+  if (notInCommit(e)) { new Notice(`"${file.basename}" does not exist in that version, so there is nothing to compare with.`); return; }
+  new Notice("Compare failed: " + errText(e));
+  if (!(e && e.stderr)) console.error(e);
+}
 
 function gitShow(repo, ref, rel) {
-  return execFileSync("git", ["-C", repo, "show", `${ref}:${rel}`], { encoding: "utf8", maxBuffer: 64 << 20 });
+  return execFileSync("git", ["-C", repo, "show", `${ref}:${rel}`], { encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "pipe"] });
 }
 // Find the git repository that holds the note (resolves symlinks, so notes linked in from another repository work too).
 function locate(app, file) {
@@ -318,7 +327,7 @@ module.exports = class RenderedNoteDiff extends Plugin {
   }
   history(f) {
     const m = new HistoryModal(this, f);
-    if (!m.items.length) { new Notice(`"${f.basename}" has no commits in a git repository, so there is no version to compare with.`); return; }
+    if (!m.items.length) { new Notice(noVersionText(f)); return; }
     m.open();
   }
   versions(file) {
@@ -337,14 +346,18 @@ module.exports = class RenderedNoteDiff extends Plugin {
       if (before === after) { new Notice("The two versions are identical."); return null; }
       return { title: file.basename, before, after, file: R ? null : file, editable: !R, srcFile: file, selL: L, selR: R || "", sourcePath: file.path,
         leftLabel: lab(L, hintL), rightLabel: R ? lab(R, hintR) : "Current file" };
-    } catch (e) { new Notice("Compare failed: " + errText(e)); console.error(e); return null; }
+    } catch (e) { reportCompareError(e, file); return null; }
   }
   async compareFile(file, refA, refB) {
     try {
-      const { repo } = locate(this.app, file), rp = (r) => execFileSync("git", ["-C", repo, "rev-parse", "--verify", r + "^{commit}"], { encoding: "utf8" }).trim();
+      const vs = this.versions(file);
+      if (!vs.repo) { new Notice("This note is not in a git repository."); return; }
+      // Same message as the commit picker: a note that was never committed has no version to compare with.
+      if (!vs.commits.length) { new Notice(noVersionText(file)); return; }
+      const rp = (r) => execFileSync("git", ["-C", vs.repo, "rev-parse", "--verify", r + "^{commit}"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
       const o = await this.makeOpt(file, rp(refA || "HEAD"), refB ? rp(refB) : "", refA || "HEAD", refB);
       if (o) this.openCompare(o);
-    } catch (e) { new Notice("Compare failed: " + errText(e)); console.error(e); }
+    } catch (e) { reportCompareError(e, file); }
   }
   openCompare(opt) { const m = new CompareModal(this, opt); m.open(); return m; }
   async openPopout(opt) {

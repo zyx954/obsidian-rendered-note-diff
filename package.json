@@ -1,6 +1,6 @@
 {
   "name": "rendered-note-diff",
-  "version": "0.14.2",
+  "version": "0.14.3",
   "description": "Compare two versions of a note side by side as rendered Markdown, with aligned blocks, word-level highlights, hidden formatting-only changes and per-block revert.",
   "main": "main.js",
   "private": true,
